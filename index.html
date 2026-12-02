@@ -4,7 +4,6 @@
 <head>
 <script src="tema.js"></script>
 <script>(function(){var m=(window.TEMA&&TEMA.mode)||'terang';try{var s=localStorage.getItem('laship-mode');if(s)m=s}catch(e){}if(m==='auto')m=matchMedia('(prefers-color-scheme: dark)').matches?'gelap':'terang';document.documentElement.dataset.mode=m})()</script>
-<link rel="stylesheet" href="tema.css">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bengkel Las · HPP</title>
@@ -40,10 +39,12 @@
 
 <div class="kerangka">
   <aside class="samping" data-bagian="nav" aria-label="Menu utama">
-    <div class="merek"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-percik"/></svg></span><span><b data-tema-nama>Bengkel Las</b><small>HPP & Order</small></span></div>
+    <div class="merek"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-percik"/></svg></span><span><b data-tema-nama>Bengkel Las Maju</b><small>HPP & Order</small></span></div>
     <nav id="menu" class="menu"></nav>
     <div class="samping-kaki">
-      <button class="tombol-hantu" id="tombolMode" type="button" aria-label="Ganti mode terang/gelap"><svg viewBox="0 0 24 24"><use href="#i-bulan"/></svg><span>Mode gelap</span></button>
+      <button class="tombol-hantu" id="tombolMode" type="button" title="Ganti mode terang/gelap" aria-label="Ganti mode terang/gelap"><svg viewBox="0 0 24 24"><use href="#i-bulan"/></svg><span>Tema</span></button>
+      <button class="tombol-hantu" id="tombolBackup" type="button" data-aksi="modal-backup" title="Cadangan &amp; Pulihkan JSON" aria-label="Cadangan &amp; Pulihkan JSON"><svg viewBox="0 0 24 24"><use href="#i-unduh"/></svg><span>Cadangan</span></button>
+      <button class="tombol-hantu" id="tombolReset" type="button" data-aksi="reset" title="Reset data contoh" aria-label="Reset data contoh"><svg viewBox="0 0 24 24"><use href="#i-hapus"/></svg><span>Reset</span></button>
     </div>
   </aside>
   <div class="utama-kolom">
@@ -52,7 +53,13 @@
       <div class="kepala-aksi" id="kepalaAksi"></div>
     </header>
     <main id="isi" class="isi" tabindex="-1"></main>
-    <p class="kredit-maliki" style="margin:24px auto 112px;padding:0 16px;text-align:center;font:12px/1.5 system-ui,sans-serif;opacity:.7">Template oleh <a href="https://malikisaputra.biz.id" target="_blank" rel="noopener" style="color:inherit">@malikisaputra</a></p>
+    <footer class="kredit-maliki">
+      <div>
+        <span><strong>&copy; 2026</strong> Dikembangkan oleh <a href="https://iktiarr.github.io/ByIktiarramadani/" target="_blank" rel="noopener">Iktiar Ramadani</a></span>
+        <span aria-hidden="true"></span>
+        <span>Dibuat oleh <a href="https://malikisaputra.biz.id" target="_blank" rel="noopener">@malikisaputra</a></span>
+      </div>
+    </footer>
   </div>
 </div>
 <nav class="nav-bawah" id="navBawah" data-bagian="nav" aria-label="Menu bawah"></nav>

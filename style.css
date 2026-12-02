@@ -1,18 +1,26 @@
 /* kredit-maliki: Template oleh Maliki Saputra (@malikisaputra) — https://malikisaputra.biz.id. Lisensi Nonkomersial Maliki Studio: wajib kredit, dilarang dijual (lihat LICENSE). */
 /* Semua warna diturunkan dari tema.css (--tema-*). Lihat DESIGN.md. */
 :root {
+  --tema-utama: #ea580c;
+  --tema-aksen: #f97316;
+  --tema-radius: 12px;
+  --tema-font: "Space Grotesk", system-ui, sans-serif;
+  --tema-latar: #fafaf9;
+  --tema-panel: #ffffff;
+  --tema-nav: #1c1917;
+  --tema-teks: #1c1917;
   --latar: var(--tema-latar);
   --permukaan: var(--tema-panel);
   --nav: var(--tema-nav);
   --teks: var(--tema-teks);
-  --nav-teks: var(--tema-nav-teks, #ffffff);
-  --utama-teks: var(--tema-utama-teks, #ffffff);
-  --redup: color-mix(in srgb, var(--teks) 62%, var(--permukaan));
-  --garis: color-mix(in srgb, var(--teks) 12%, var(--permukaan));
-  --garis-kuat: color-mix(in srgb, var(--teks) 22%, var(--permukaan));
+  --nav-teks: #ffffff;
+  --utama-teks: #ffffff;
+  --redup: color-mix(in srgb, var(--teks) 60%, var(--permukaan));
+  --garis: color-mix(in srgb, var(--teks) 10%, var(--permukaan));
+  --garis-kuat: color-mix(in srgb, var(--teks) 20%, var(--permukaan));
   --utama-muda: color-mix(in srgb, var(--tema-utama) 12%, var(--permukaan));
   --aksen-muda: color-mix(in srgb, var(--tema-aksen) 16%, var(--permukaan));
-  --aksen-teks: color-mix(in srgb, var(--tema-aksen) 72%, #000);
+  --aksen-teks: #c2410c;
   --utama-teks-kuat: var(--tema-utama);
   --hijau: #15803d; --hijau-muda: color-mix(in srgb, #16a34a 14%, var(--permukaan));
   --merah: #b91c1c;
@@ -21,21 +29,22 @@
   --st-pasang: color-mix(in srgb, #2563eb 15%, var(--permukaan));
   --st-lunas: color-mix(in srgb, #16a34a 16%, var(--permukaan));
   --r: var(--tema-radius);
-  --r-kecil: calc(var(--tema-radius) * .6);
+  --r-kecil: calc(var(--tema-radius) * .65);
   --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --bayang: 0 1px 2px rgb(15 23 42 / .06), 0 8px 24px -12px rgb(15 23 42 / .14);
+  --bayang: 0 1px 2px rgb(28 25 23 / .05), 0 8px 24px -12px rgb(28 25 23 / .12);
   --gerak: cubic-bezier(.2, .8, .2, 1);
 }
 [data-mode="gelap"] {
-  --latar: #0c1420; --permukaan: #142031; --teks: #e6ebf2;
-  --nav: #0a111b;
-  --aksen-teks: color-mix(in srgb, var(--tema-aksen) 70%, #fff);
-  --utama-teks-kuat: color-mix(in srgb, var(--tema-utama) 45%, #fff);
-  --utama-muda: color-mix(in srgb, var(--tema-utama) 35%, var(--permukaan));
+  --latar: #0c0a09; --permukaan: #1c1917; --teks: #f5f5f4;
+  --nav: #090807;
+  --aksen-teks: #fb923c;
+  --utama-teks-kuat: #fb923c;
+  --utama-muda: color-mix(in srgb, var(--tema-utama) 28%, var(--permukaan));
   --hijau: #4ade80; --merah: #f87171;
-  --bayang: 0 1px 2px rgb(0 0 0 / .3), 0 10px 30px -14px rgb(0 0 0 / .6);
+  --bayang: 0 1px 2px rgb(0 0 0 / .35), 0 10px 30px -14px rgb(0 0 0 / .65);
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-width: none; -ms-overflow-style: none; }
+*::-webkit-scrollbar { display: none; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--latar); color: var(--teks); font-family: var(--tema-font); font-size: 15px; line-height: 1.5; overflow-x: hidden; }
 body.halus, body.halus * { transition: background-color .35s, color .35s, border-color .35s, fill .35s !important; }
@@ -301,4 +310,47 @@ label.tombol:focus-within, .foto-tambah:focus-within { outline: 2px solid var(--
 .foto-tambah svg { width: 22px; height: 22px; }
 .rab-merek { display: flex; align-items: center; gap: 10px; }
 .rab-logo { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; flex: none; }
-.rab-ini { display: grid; place-items: center; background: #16243a; color: #fff; font-weight: 800; font-size: 18px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.rab-ini { display: grid; place-items: center; background: #1c1917; color: #fff; font-weight: 800; font-size: 18px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+/* Layout penuh & footer */
+.utama-kolom { display: flex; flex-direction: column; min-height: 100vh; }
+.isi { flex: 1; max-width: none !important; width: 100%; }
+footer.kredit-maliki { margin-top: auto; padding: 18px 20px 22px; text-align: center; font-size: 12.5px; color: var(--redup); border-top: 1px solid var(--garis); }
+footer.kredit-maliki > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; }
+footer.kredit-maliki span[aria-hidden="true"] { width: 4px; height: 4px; border-radius: 50%; background: var(--garis-kuat); }
+footer.kredit-maliki a { color: inherit; font-weight: 600; text-decoration: none; }
+footer.kredit-maliki a:hover { color: var(--tema-utama); text-decoration: underline; }
+@media (max-width: 760px) { footer.kredit-maliki { padding-bottom: 92px; } }
+
+/* Custom dropdown (.dd) */
+.dd { position: relative; width: 100%; }
+.dd-asli { display: none !important; }
+.dd-btn { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--r-kecil); border: 1px solid var(--garis-kuat); background: var(--permukaan); color: var(--teks); font: inherit; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; transition: border-color .15s, box-shadow .15s; }
+.dd-btn:hover { border-color: var(--tema-utama); }
+.dd-btn[aria-expanded="true"] { border-color: var(--tema-utama); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tema-utama) 18%, transparent); }
+.dd-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-panah { width: 16px; height: 16px; flex: none; color: var(--redup); transition: transform .15s; }
+.dd-btn[aria-expanded="true"] .dd-panah { transform: rotate(180deg); color: var(--tema-utama); }
+.dd-menu { position: fixed; z-index: 9999; background: var(--permukaan); border: 1px solid var(--garis-kuat); border-radius: var(--r-kecil); box-shadow: 0 12px 32px -8px rgb(0 0 0 / .24); padding: 4px; max-height: 260px; overflow-y: auto; display: none; }
+.dd-menu.buka { display: block; }
+.dd-item { width: 100%; padding: 9px 12px; border: 0; border-radius: 6px; background: transparent; color: var(--teks); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; }
+.dd-item:hover { background: var(--utama-muda); }
+/* Compact Pengaturan & Sidebar Kaki */
+.samping-kaki { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.samping-kaki .tombol-hantu { flex-direction: column; justify-content: center; gap: 4px; padding: 8px 4px; font-size: 11px; text-align: center; }
+.samping-kaki .tombol-hantu svg { width: 17px; height: 17px; }
+.form-compact .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 14px; }
+.form-compact .medan { margin-bottom: 0; }
+.form-compact .medan input { min-height: 38px; padding: 6px 10px; font-size: 14px; }
+.form-compact .medan small { font-size: 11.5px; }
+.form-compact .logo-medan { margin-bottom: 12px; }
+.kartu-order[draggable="true"] { cursor: grab; }
+.kartu-order.sedang-seret { opacity: .45; transform: scale(.98); }
+.kolom.kolom-sorot { outline: 2px dashed var(--tema-utama); outline-offset: -2px; background: var(--utama-muda); transition: background-color .15s; }
+.kartu-pindah { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--garis); }
+.kartu-pindah-aksi { display: flex; gap: 6px; }
+.btn-detail { padding: 5px 10px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--tema-utama) 30%, transparent); background: var(--utama-muda); color: var(--utama-teks-kuat); font-size: 12px; font-weight: 700; cursor: pointer; transition: background-color .15s, color .15s; }
+.btn-detail:hover { background: var(--tema-utama); color: #fff; }
+.btn-pindah { width: 32px; height: 28px; border-radius: 6px; border: 1px solid var(--garis-kuat); background: var(--latar); color: var(--teks); font-size: 14px; font-weight: 800; line-height: 1; display: grid; place-items: center; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; }
+.btn-pindah:hover:not(:disabled) { background: var(--tema-utama); border-color: var(--tema-utama); color: #fff; }
+.btn-pindah:disabled { opacity: .28; cursor: not-allowed; }

@@ -283,7 +283,8 @@
     $('#modalJudul').textContent = judul; $('#modalIsi').innerHTML = html;
     $('.modal').classList.toggle('kecil', !!kecil);
     var m = $('#modal'); m.hidden = false; m.classList.remove('keluar');
-    setTimeout(function () { var f = $('#modalIsi input, #modalIsi select, #modalIsi button'); (f || $('[data-tutup]')).focus(); }, 30);
+    pasangDropdown($('#modalIsi'));
+    setTimeout(function () { var f = $('#modalIsi input, #modalIsi .dd-btn, #modalIsi button'); (f || $('[data-tutup]')).focus(); }, 30);
     return $('#modalIsi');
   }
   function tutupModal() {
@@ -349,7 +350,12 @@
         '<div class="kartu kpi"><p class="label-teknis">Nilai pekerjaan berjalan</p><span class="nilai angka">' + rpPendek(nilaiAktif) + '</span><span class="ket">Harga jual order belum lunas</span></div>' +
         '<div class="kartu kpi"><p class="label-teknis">Sisa tagihan</p><span class="nilai angka" style="color:var(--aksen-teks)" data-bagian="aksen">' + rpPendek(piutang) + '</span><span class="ket">Produksi & pasang, setelah DP</span></div>' +
       '</section>' +
-      '<section class="kartu" style="margin-bottom:18px"><div class="kartu-kepala"><h2>Papan pekerjaan</h2><button class="tombol garis kecil" type="button" data-hal="order">Semua order</button></div><div class="papan" id="papanDasbor"></div></section>' +
+      '<section class="kartu" style="margin-bottom:18px"><div class="kartu-kepala"><h2>Order terbaru</h2><button class="tombol garis kecil" type="button" data-hal="order">Buka papan order →</button></div><div class="tabel-gulir"><table><thead><tr><th>No &amp; Pekerjaan</th><th>Pelanggan</th><th>Status</th><th class="kanan">Harga jual</th><th class="kanan">Aksi</th></tr></thead><tbody>' +
+        D.order.slice().sort(function (a, b) { return b.tgl.localeCompare(a.tgl); }).slice(0, 5).map(function (o) {
+          var h = hitung(o);
+          return '<tr><td><b>' + esc(o.judul) + '</b><br><small class="redup">' + esc(o.no) + ' · ' + esc(o.jenis) + '</small></td><td>' + esc(o.pelanggan) + '</td><td>' + pilStatus(o.status) + '</td><td class="kanan angka"><b>' + rp(h.jual) + '</b></td><td class="kanan"><button class="tombol garis kecil" type="button" data-buka="' + o.id + '">Detail</button></td></tr>';
+        }).join('') +
+      '</tbody></table></div></section>' +
       '<section class="grid-2">' +
         '<div class="kartu"><div class="kartu-kepala"><h2>HPP rata-rata per m²</h2><span class="label-teknis">per jenis pekerjaan</span></div><div class="tabel-gulir"><table><thead><tr><th>Jenis</th><th class="kanan">Order</th><th class="kanan">HPP/m²</th><th class="kanan">Jual/m²</th></tr></thead><tbody>' +
           Object.keys(perJenis).map(function (k) { var j = perJenis[k]; return '<tr><td><b>' + esc(k) + '</b></td><td class="kanan angka">' + j.n + '</td><td class="kanan angka">' + rp(j.hpp / j.n) + '</td><td class="kanan angka"><b>' + rp(j.jual / j.n) + '</b></td></tr>'; }).join('') +
@@ -360,26 +366,79 @@
           '<div class="legenda">' + ['bahan', 'tenaga', 'overhead'].map(function (k) { return '<span style="--w:' + WARNA[k] + '">' + k[0].toUpperCase() + k.slice(1) + ' ' + ang(sumHpp[k] / tot * 100, 0) + '%</span>'; }).join('') + '</div>' +
           '<p class="redup" style="font-size:13px;margin:14px 0 0">Bahan biasanya 55–70% dari HPP pekerjaan las. Kalau tenaga melonjak, cek lagi jumlah hari kerja di order.</p></div>' +
       '</section>';
-    gambarPapan($('#papanDasbor'), D.order.slice().sort(function (a, b) { return b.tgl.localeCompare(a.tgl); }), 3);
   };
   function gambarPapan(el, daftar, batas) {
     el.innerHTML = STATUS.map(function (s) {
       var isiK = daftar.filter(function (o) { return o.status === s.k; });
       var tampil = batas ? isiK.slice(0, batas) : isiK;
-      return '<div class="kolom"><div class="kolom-kepala">' + pilStatus(s.k) + '<span class="jml">' + isiK.length + '</span></div>' +
+      return '<div class="kolom" data-kolom="' + s.k + '"><div class="kolom-kepala">' + pilStatus(s.k) + '<span class="jml">' + isiK.length + '</span></div>' +
         (tampil.length ? tampil.map(kartuOrder).join('') : '<p class="redup" style="font-size:13px;padding:6px">Kosong</p>') +
         (batas && isiK.length > batas ? '<button class="tombol garis kecil" style="width:100%" type="button" data-hal="order">+' + (isiK.length - batas) + ' lagi</button>' : '') + '</div>';
     }).join('');
+    if (!el._dnd) {
+      el._dnd = true;
+      el.addEventListener('dragstart', function (e) {
+        var k = e.target.closest('.kartu-order'); if (!k) return;
+        e.dataTransfer.setData('text/plain', k.dataset.buka);
+        e.dataTransfer.effectAllowed = 'move';
+        k.classList.add('sedang-seret');
+      });
+      el.addEventListener('dragend', function (e) {
+        var k = e.target.closest('.kartu-order'); if (k) k.classList.remove('sedang-seret');
+        el.querySelectorAll('.kolom-sorot').forEach(function (c) { c.classList.remove('kolom-sorot'); });
+      });
+      el.addEventListener('dragover', function (e) {
+        var c = e.target.closest('.kolom'); if (!c) return;
+        e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+        el.querySelectorAll('.kolom-sorot').forEach(function (x) { if (x !== c) x.classList.remove('kolom-sorot'); });
+        c.classList.add('kolom-sorot');
+      });
+      el.addEventListener('dragleave', function (e) {
+        var c = e.target.closest('.kolom');
+        if (c && !c.contains(e.relatedTarget)) c.classList.remove('kolom-sorot');
+      });
+      el.addEventListener('drop', function (e) {
+        var c = e.target.closest('.kolom'); if (!c) return;
+        e.preventDefault(); c.classList.remove('kolom-sorot');
+        var oid = e.dataTransfer.getData('text/plain'), st = c.dataset.kolom;
+        var o = D.order.filter(function (x) { return x.id === oid; })[0];
+        if (!o || !st || o.status === st) return;
+        o.status = st;
+        if (st === 'lunas') { o.tglLunas = o.tglLunas || hariIni(); o.bayar = hitung(o).jual; }
+        simpan();
+        var lbl = (STATUS.filter(function (s) { return s.k === st; })[0] || {}).n || st;
+        toast('Order dipindah ke ' + lbl);
+        buka(halaman);
+      });
+    }
   }
   function kartuOrder(o) {
     var h = hitung(o), pr = h.jual ? Math.min(100, num(o.bayar) / h.jual * 100) : 0;
     if (o.status === 'lunas') pr = 100;
-    return '<button type="button" class="kartu-order" data-st="' + o.status + '" data-buka="' + o.id + '" data-bagian="panel">' +
+    var idx = STATUS.map(function (s) { return s.k; }).indexOf(o.status);
+    return '<div class="kartu-order" draggable="true" data-st="' + o.status + '" data-bagian="panel">' +
       '<span class="label-teknis">' + esc(o.no) + ' · ' + esc(o.jenis) + '</span><b>' + esc(o.judul) + '</b>' +
       '<span class="baris"><span>' + esc(o.pelanggan) + '</span><span>' + ang(o.p) + '×' + ang(o.t) + ' m</span></span>' +
       '<span class="baris"><span class="harga angka">' + rp(h.jual) + '</span><span>laba ' + ang(h.persenLaba, 0) + '%</span></span>' +
-      '<span class="bilah" aria-label="Terbayar ' + ang(pr, 0) + '%"><i style="width:' + pr + '%"></i></span></button>';
+      '<span class="bilah" aria-label="Terbayar ' + ang(pr, 0) + '%"><i style="width:' + pr + '%"></i></span>' +
+      '<div class="kartu-pindah">' +
+        '<button type="button" class="btn-detail" data-buka="' + o.id + '">Lihat detail</button>' +
+        '<div class="kartu-pindah-aksi">' +
+          '<button type="button" class="btn-pindah" data-pindah="-1" data-id="' + o.id + '"' + (idx <= 0 ? ' disabled' : '') + ' title="Mundur status" aria-label="Mundur status">←</button>' +
+          '<button type="button" class="btn-pindah" data-pindah="1" data-id="' + o.id + '"' + (idx >= STATUS.length - 1 ? ' disabled' : '') + ' title="Maju status" aria-label="Maju status">→</button>' +
+        '</div>' +
+      '</div></div>';
   }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.btn-pindah'); if (!b) return;
+    e.stopPropagation();
+    var o = D.order.filter(function (x) { return x.id === b.dataset.id; })[0]; if (!o) return;
+    var idx = STATUS.map(function (s) { return s.k; }).indexOf(o.status);
+    var baru = STATUS[idx + Number(b.dataset.pindah)]; if (!baru) return;
+    o.status = baru.k;
+    if (baru.k === 'lunas') { o.tglLunas = o.tglLunas || hariIni(); o.bayar = hitung(o).jual; }
+    simpan(); toast('Order dipindah ke ' + baru.n); buka(halaman);
+  });
 
   /* Order */
   var filterOrder = { q: '', st: '' };
@@ -635,22 +694,15 @@
   RENDER.pengaturan = function (isi) {
     var A = D.atur; $('#kepalaSub').textContent = 'Tarif bawaan & data';
     var f = function (k, l, ket, tipe) { return '<div class="medan"><label for="a_' + k + '">' + l + '</label><input id="a_' + k + '" name="' + k + '" type="' + (tipe || 'number') + '" step="any" min="0" value="' + esc(A[k]) + '">' + (ket ? '<small>' + ket + '</small>' : '') + '</div>'; };
-    isi.innerHTML = '<form class="kartu form" id="formAtur" data-bagian="panel" novalidate><h2>Profil & tarif bawaan</h2>' +
-      '<div class="medan logo-medan"><span class="label-logo">Logo bengkel <small class="redup">(sidebar & kepala RAB, persegi)</small></span><div class="logo-baris"><span class="logo-prev">' + (logoHTML() || ikon('percik')) + '</span>' +
-      '<label class="tombol garis kecil" style="cursor:pointer">' + ikon('unduh') + 'Pilih logo<input type="file" accept="image/*" id="aLogo" class="sr-file"></label>' + (A.logo ? '<button class="tombol garis kecil" type="button" id="aLogoHapus">Hapus</button>' : '') + '</div><small>Diperkecil otomatis ke ' + GAMBAR.maks + ' px.</small></div><div class="form-grid">' + f('alamat', 'Alamat bengkel', 'Muncul di kepala RAB', 'text') + f('hp', 'No. WA bengkel', '', 'tel') +
+    isi.innerHTML = '<form class="kartu form form-compact" id="formAtur" data-bagian="panel" novalidate><h2>Profil & tarif bawaan</h2>' +
+      '<div class="medan logo-medan"><span class="label-logo">Logo bengkel <small class="redup">(sidebar & kepala RAB, persegi, maks ' + GAMBAR.maks + ' px)</small></span><div class="logo-baris"><span class="logo-prev">' + (logoHTML() || ikon('percik')) + '</span>' +
+      '<label class="tombol garis kecil" style="cursor:pointer">' + ikon('unduh') + 'Pilih logo<input type="file" accept="image/*" id="aLogo" class="sr-file"></label>' + (A.logo ? '<button class="tombol garis kecil" type="button" id="aLogoHapus">Hapus</button>' : '') + '</div></div><div class="form-grid">' + f('alamat', 'Alamat bengkel', '', 'text') + f('hp', 'No. WA bengkel', '', 'tel') +
       f('upah', 'Upah tukang / hari (Rp)') + f('margin', 'Markup bawaan (%)') + f('dp', 'DP bawaan (%)') + f('berlaku', 'Penawaran berlaku (hari)') +
-      f('listrikHari', 'Listrik mesin las / hari (Rp)') + f('transport', 'Transport bawaan (Rp)') + f('kerf', 'Tebal potong gerinda (mm)', 'Dipakai saat menghitung sisa potong') + f('dayaCat', 'Daya sebar cat (m² per kg)', 'Cat besi umumnya 6–8 m²/kg sekali lapis') + f('kawatM2', 'Kawat las (kg per m²)', 'Rata-rata 0,2–0,3 kg/m² untuk pagar hollow') +
-      '</div><div class="aksi-form"><button class="tombol" type="submit">' + ikon('cek') + 'Simpan pengaturan</button></div></form>' +
-      '<div class="grid-2" style="margin-top:14px"><div class="kartu"><h2>Data & cadangan</h2><p class="redup" style="font-size:14px;margin-top:0">Data tersimpan di browser ini (localStorage). Unduh cadangan rutin.</p><div class="aksi-form" style="justify-content:flex-start"><button class="tombol garis" type="button" data-aksi="backup">' + ikon('unduh') + 'Cadangan JSON</button><label class="tombol garis" for="impor" style="cursor:pointer">Pulihkan JSON</label><input id="impor" type="file" accept="application/json" class="sr"></div></div>' +
-      '<div class="kartu"><h2>Tampilan</h2><div class="aksi-form" style="justify-content:flex-start"><button class="tombol garis" type="button" data-aksi="mode">' + ikon('bulan') + 'Ganti mode terang/gelap</button><button class="tombol bahaya" type="button" data-aksi="reset">Isi ulang data contoh</button></div>' + (DEMO ? '<p class="redup" style="font-size:13px">Mode demo: perubahan tidak disimpan.</p>' : '') + '</div></div>';
+      f('listrikHari', 'Listrik mesin las / hari (Rp)') + f('transport', 'Transport bawaan (Rp)') + f('kerf', 'Tebal potong gerinda (mm)') + f('dayaCat', 'Daya sebar cat (m²/kg)') + f('kawatM2', 'Kawat las (kg/m²)') +
+      '</div><div class="aksi-form"><button class="tombol" type="submit">' + ikon('cek') + 'Simpan pengaturan</button></div></form>';
     $('#formAtur').addEventListener('submit', function (e) { e.preventDefault(); var el = e.target.elements; Object.keys(A).forEach(function (k) { if (!el[k]) return; A[k] = el[k].type === 'number' ? num(el[k].value) : el[k].value.trim(); }); simpan(); toast('Pengaturan disimpan'); });
     $('#aLogo').addEventListener('change', function (e) { var f = e.target.files[0]; e.target.value = ''; if (!f || !/^image\//.test(f.type)) return; kecilkan(f, true, function (d) { A.logo = d; simpan(); isiLogo(); toast('Logo bengkel disimpan'); RENDER.pengaturan(isi); }); });
     if ($('#aLogoHapus')) $('#aLogoHapus').addEventListener('click', function () { A.logo = ''; simpan(); isiLogo(); toast('Logo dihapus'); RENDER.pengaturan(isi); });
-    $('#impor').addEventListener('change', function (e) {
-      var file = e.target.files[0]; if (!file) return; var rd = new FileReader();
-      rd.onload = function () { try { var x = JSON.parse(rd.result); if (!x.order || !x.bahan) throw 0; D = migrasi(x); simpan(); toast('Data dipulihkan'); buka('dasbor'); } catch (er) { toast('Berkas bukan cadangan yang valid', true); } };
-      rd.readAsText(file);
-    });
   };
 
   /* ---------- CSV & unduhan ---------- */
@@ -686,15 +738,91 @@
     }
     else if (a === 'csv-bahan') { var r2 = [['Nama', 'Kategori', 'Satuan', 'Harga', 'Panjang (m)']]; D.bahan.forEach(function (x) { r2.push([x.nama, x.kat, x.satuan, x.harga, x.panjang]); }); unduh('master-bahan.csv', csv(r2), 'text/csv;charset=utf-8'); toast('CSV bahan diunduh'); }
     else if (a === 'backup') unduh('cadangan-bengkel-las-' + hariIni() + '.json', JSON.stringify(D, null, 1), 'application/json');
+    else if (a === 'modal-backup') {
+      var m = bukaModal('Data & cadangan', '<p class="redup" style="margin-top:0">Data tersimpan di browser ini (localStorage). Unduh cadangan rutin atau pulihkan dari berkas JSON.</p><div class="aksi-form" style="justify-content:flex-start"><button class="tombol" type="button" data-aksi="backup">' + ikon('unduh') + 'Cadangan JSON</button><label class="tombol garis" for="imporModal" style="cursor:pointer">Pulihkan JSON</label><input id="imporModal" type="file" accept="application/json" class="sr"></div>', true);
+      m.querySelector('#imporModal').addEventListener('change', function (e) {
+        var file = e.target.files[0]; if (!file) return; var rd = new FileReader();
+        rd.onload = function () { try { var x = JSON.parse(rd.result); if (!x.order || !x.bahan) throw 0; D = migrasi(x); simpan(); tutupModal(); toast('Data dipulihkan'); buka('dasbor'); } catch (er) { toast('Berkas bukan cadangan yang valid', true); } };
+        rd.readAsText(file);
+      });
+    }
     else if (a === 'mode') setMode(document.documentElement.dataset.mode === 'gelap' ? 'terang' : 'gelap', true);
     else if (a === 'reset') { if (confirm('Ganti semua data dengan data contoh? Data sekarang akan hilang (unduh cadangan dulu).')) { D = contoh(); simpan(); toast('Data contoh dimuat'); buka('dasbor'); } }
   });
-  function tombolMode() { var t = $('#tombolMode'); if (!t) return; var g = document.documentElement.dataset.mode === 'gelap'; t.innerHTML = ikon(g ? 'matahari' : 'bulan') + '<span>' + (g ? 'Mode terang' : 'Mode gelap') + '</span>'; }
+  function tombolMode() { var t = $('#tombolMode'); if (!t) return; var g = document.documentElement.dataset.mode === 'gelap'; t.innerHTML = ikon(g ? 'matahari' : 'bulan') + '<span>' + (g ? 'Terang' : 'Gelap') + '</span>'; }
   $('#tombolMode').addEventListener('click', function () { setMode(document.documentElement.dataset.mode === 'gelap' ? 'terang' : 'gelap', true); });
   window.addEventListener('afterprint', function () { $('#cetak').innerHTML = ''; });
+
+  /* ---------- Custom Dropdown (.dd) ---------- */
+  function tutupSemuaDD(kecuali) {
+    $$('.dd-menu.buka').forEach(function (m) {
+      if (m === kecuali) return;
+      m.classList.remove('buka');
+      if (m._btn) m._btn.setAttribute('aria-expanded', 'false');
+    });
+  }
+  document.addEventListener('click', function (e) { if (!e.target.closest('.dd') && !e.target.closest('.dd-menu')) tutupSemuaDD(); });
+  window.addEventListener('resize', function () { tutupSemuaDD(); });
+  function pasangDropdown(root) {
+    (root || document).querySelectorAll('select:not(.dd-asli)').forEach(function (sel) {
+      if (sel.closest('.dd')) return;
+      sel.classList.add('dd-asli');
+      var wrap = document.createElement('div'); wrap.className = 'dd';
+      if (sel.style.maxWidth) { wrap.style.maxWidth = sel.style.maxWidth; sel.style.maxWidth = ''; }
+      sel.parentNode.insertBefore(wrap, sel); wrap.appendChild(sel);
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'dd-btn';
+      btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
+      var lbl = document.createElement('span'); lbl.className = 'dd-label';
+      var arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      arrow.setAttribute('viewBox', '0 0 24 24'); arrow.setAttribute('class', 'dd-panah');
+      arrow.innerHTML = '<path d="M6 9l6 6 6-6"/>';
+      btn.appendChild(lbl); btn.appendChild(arrow); wrap.appendChild(btn);
+      var menu = document.createElement('div'); menu.className = 'dd-menu'; menu.setAttribute('role', 'listbox');
+      menu._btn = btn; document.body.appendChild(menu);
+      function sinkron() {
+        var opt = sel.options[sel.selectedIndex];
+        lbl.textContent = opt ? opt.textContent : '—';
+        menu.innerHTML = '';
+        for (var i = 0; i < sel.options.length; i++) {
+          (function (o, idx) {
+            var it = document.createElement('button'); it.type = 'button'; it.className = 'dd-item';
+            it.setAttribute('role', 'option'); it.setAttribute('aria-selected', idx === sel.selectedIndex ? 'true' : 'false');
+            it.textContent = o.textContent;
+            it.onclick = function () {
+              sel.value = o.value;
+              sel.dispatchEvent(new Event('change', { bubbles: true }));
+              sinkron(); tutupSemuaDD(); btn.focus();
+            };
+            menu.appendChild(it);
+          })(sel.options[i], i);
+        }
+      }
+      btn.onclick = function (e) {
+        e.stopPropagation();
+        var buka = !menu.classList.contains('buka');
+        tutupSemuaDD(buka ? menu : null);
+        if (buka) {
+          sinkron();
+          var r = btn.getBoundingClientRect();
+          menu.style.left = r.left + 'px';
+          menu.style.width = Math.max(r.width, 160) + 'px';
+          menu.style.top = (r.bottom + 4) + 'px';
+          menu.classList.add('buka');
+          btn.setAttribute('aria-expanded', 'true');
+        } else {
+          menu.classList.remove('buka');
+          btn.setAttribute('aria-expanded', 'false');
+        }
+      };
+      sel.addEventListener('change', sinkron);
+      sinkron();
+    });
+  }
+  new MutationObserver(function () { pasangDropdown($('#isi')); }).observe($('#isi'), { childList: true, subtree: true });
 
   /* ---------- Mulai ---------- */
   muat(); bangunMenu(); isiNama(); isiLogo(); teksAtas(); tombolMode();
   buka((location.hash || '#dasbor').slice(1));
+  pasangDropdown(document);
   window.BengkelLas = { hitung: hitung, potongBatang: potongBatang };
 })();
